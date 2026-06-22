@@ -29,15 +29,31 @@ export async function createSession(userId: number, username: string) {
 }
 
 export async function getSession(): Promise<{ userId: number; username: string } | null> {
-  const token = (await cookies()).get(COOKIE)?.value;
+  const cookieStore = await cookies();
+
+  console.log("ALL COOKIES:", cookieStore.getAll());
+
+  const token = cookieStore.get(COOKIE)?.value;
+
+  console.log("TOKEN:", token);
+
   if (!token) return null;
+
   try {
     const { payload } = await jwtVerify(token, SECRET);
-    return { userId: Number(payload.sub), username: payload.username as string };
-  } catch {
+
+    console.log("PAYLOAD:", payload);
+
+    return {
+      userId: Number(payload.sub),
+      username: payload.username as string,
+    };
+  } catch (err) {
+    console.log("JWT ERROR:", err);
     return null;
   }
 }
+
 
 export async function destroySession() {
   (await cookies()).delete(COOKIE);

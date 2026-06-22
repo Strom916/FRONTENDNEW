@@ -1,4 +1,4 @@
-import mysql from "mysql2/promise";
+import mysql, { RowDataPacket } from "mysql2/promise";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -13,12 +13,13 @@ export function getPool(): mysql.Pool {
       connectionLimit: 10,
     });
   }
+
   return global._mysqlPool;
 }
 
-export async function query<T = unknown>(
+export async function query<T = RowDataPacket[]>(
   sql: string,
-  params?: unknown[]
+  params: any[] = []
 ): Promise<T> {
   const pool = getPool();
   const [rows] = await pool.execute(sql, params);
